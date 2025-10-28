@@ -1,0 +1,70 @@
+services:
+  confluence_confluence:
+    build:
+      context: ./confluence
+      dockerfile: dockerfile
+    image: glcr.okbtsp.corp/oit/services/confluence:master
+    pull_policy: always
+    container_name: confluence
+    hostname: confluence
+    environment:
+      JVM_MINIMUM_MEMORY: 1024m
+      JVM_MAXIMUM_MEMORY: 8096m
+      JAVA_OPTS: "-javaagent:/opt/atlassian-agent.jar"
+      ATL_PROXY_NAME: wiki.okbtsp.corp
+      ATL_PROXY_PORT: 443
+      ATL_TOMCAT_SCHEME: "https"
+      ATL_TOMCAT_SECURE: "true"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "sh",
+          "-c",
+          'curl -fsS http://localhost:8090/status | grep -q ''{"state":"RUNNING"}'' || exit 1',
+        ]
+      interval: 10s
+      retries: 15
+      start_period: 5m
+      timeout: 10s
+    # healthcheck: # testing or deploy purposes
+    #   test: ["CMD", "true"] # или "CMD-SHELL", "exit 0"
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 3
+    #   start_period: 5s
+    restart: always
+    networks:
+      - confluence
+    volumes:
+      - ./confluence/var-atlassian-application-data-confluence:/var/atlassian/application-data/confluence
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "8090:8090"
+
+  confluence_traefik:
+    image: gitlab.okbtsp.corp:443/oit/services/dependency_proxy/containers/traefik:v3.3.4
+    container_name: traefik
+    hostname: traefik
+    volumes:
+      - /etc/ssl/certs:/etc/ssl/certs:ro
+      - ./traefik/etc-traefik:/etc/traefik/
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - confluence
+    depends_on:
+      confluence_confluence:
+        condition: service_healthy
+
+networks:
+  confluence:
+    ipam:
+      driver: default
+      config:
+        - subnet: 10.254.251.0/24
+          gateway: 10.254.251.1
+    driver_opts:
+      com.docker.network.bridge.name: conf_confluence

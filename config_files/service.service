@@ -1,0 +1,24 @@
+[Unit]
+Description=rancher service for OIT
+After=network.target docker.service
+Requires=docker.service
+Documentation=https://gitlab.okbtsp.corp/oit/services/rancher/
+StartLimitIntervalSec=50
+StartLimitBurst=5
+
+[Service]
+WorkingDirectory=/docker-projects/rancher
+ExecStartPre=/bin/bash -c '/bin/chmod 700 /docker-projects/rancher/config_files/iptables.sh'
+ExecStartPre=/docker-projects/rancher/config_files/iptables.sh
+ExecStart=/usr/bin/docker compose -f /docker-projects/rancher/docker-compose.yml up
+ExecStop=/usr/bin/docker compose -f /docker-projects/rancher/docker-compose.yml down
+TimeoutStartSec=300
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5s
+Type=simple
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target

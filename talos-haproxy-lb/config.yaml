@@ -1,0 +1,7 @@
+clusters:
+  - name: talos-cluster-test
+    dns: talos-cluster-test.okbtsp.corp
+    master_ips:
+      - 10.10.61.61
+      - 10.10.61.62
+      - 10.10.61.63

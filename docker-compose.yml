@@ -1,0 +1,41 @@
+services:
+  talos-lb:
+    build: ./talos-haproxy-lb
+    container_name: talos-haproxy-lb
+    ports:
+      - "6443:6443"
+      - "50000:50000"
+    volumes:
+      - ./haproxy-data:/etc/haproxy
+      - ./talos-haproxy-lb:/app
+    restart: unless-stopped
+    networks:
+      - rancher
+
+  rancher:
+    image: rancher/rancher:v2.12-head
+    container_name: rancher
+    restart: unless-stopped
+    ports:
+      - "443:443"
+      - "80:80"
+    privileged: true
+    environment:
+      - CATTLE_TLS_CA=/cert/ca.crt
+      - CATTLE_TLS_KEY=/cert/key.key
+      - CATTLE_TLS_CERT=/cert/cert.crt
+    volumes:
+      - ./rancher-data:/var/lib/rancher
+      - ./rancher-certs:/etc/rancher/ssl/
+    networks:
+      - rancher
+
+networks:
+  rancher:
+    ipam:
+      driver: default
+      config:
+        - subnet: 10.254.251.0/24
+          gateway: 10.254.251.1
+    driver_opts:
+      com.docker.network.bridge.name: rancher
