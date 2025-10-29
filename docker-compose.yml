@@ -4,7 +4,6 @@ services:
     container_name: talos-haproxy-lb
     ports:
       - "6443:6443"
-      - "50000:50000"
     volumes:
       - ./haproxy-data:/etc/haproxy
       - ./talos-haproxy-lb:/app
@@ -14,12 +13,13 @@ services:
 
   rancher:
     image: rancher/rancher:v2.12-head
+    hostname: rancher
     container_name: rancher
     restart: unless-stopped
-    ports:
-      - "443:443"
-      - "80:80"
     privileged: true
+    ports:
+      - "8080:80"
+      - "8443:443"
     environment:
       - CATTLE_TLS_CA=/cert/ca.crt
       - CATTLE_TLS_KEY=/cert/key.key
@@ -27,6 +27,33 @@ services:
     volumes:
       - ./rancher-data:/var/lib/rancher
       - ./rancher-certs:/etc/rancher/ssl/
+    networks:
+      - rancher
+
+  traefik:
+    image: gitlab.okbtsp.corp:443/oit/services/dependency_proxy/containers/traefik:v3.3.4
+    container_name: traefik
+    hostname: traefik
+    volumes:
+      - /etc/ssl/certs:/etc/ssl/certs:ro
+      - ./traefik/etc-traefik:/etc/traefik/
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - rancher
+
+  zot:
+    image: ghcr.io/project-zot/zot-linux-amd64:v2.1.10
+    hostname: zot
+    container_name: zot
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./zot/etc-zot:/etc/zot/
+      - ./zot/var-lib-zot:/var/lib/zot
+    restart: unless-stopped
+    command: ["serve", "/etc/zot/config.yaml"]
     networks:
       - rancher
 

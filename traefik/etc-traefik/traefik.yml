@@ -1,0 +1,22 @@
+entryPoints:
+  http:
+    address: ":80"
+
+  https:
+    address: ":443"
+
+providers:
+  # Enable the file provider to define routers / middlewares / services in file
+  file:
+    filename: /etc/traefik/dynamic-config.yml
+
+certificatesResolvers:
+  myresolver:
+    acme:
+      email: admin@sadsad.com
+      storage: /etc/traefik/acme.json
+      httpChallenge:
+        entryPoint: http
+      caCertificates: /etc/traefik/roots.pem
+      caServerName: "k8sca.okbtsp.local"
+      caserver: "https://k8sca.okbtsp.local/acme/acme/directory"

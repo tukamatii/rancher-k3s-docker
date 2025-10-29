@@ -1,0 +1,114 @@
+http:
+  routers:
+    router0:
+      rule: "Host(`rancher.okbtsp.corp`)"
+      entryPoints:
+        - "http"
+      middlewares:
+        - redirectscheme
+        - ratelimit
+        - localipwhitelist
+      service: service1
+    router1:
+      rule: "Host(`rancher.okbtsp.corp`)"
+      entryPoints:
+        - "https"
+      middlewares:
+        - ratelimit
+        - localipwhitelist
+        - securityheaders
+      service: service1
+      tls:
+        certresolver: myresolver
+
+    zot0:
+      rule: "Host(`zot.okbtsp.corp`)"
+      entryPoints:
+        - "http"
+      middlewares:
+        - redirectscheme
+        - ratelimit
+        - localipwhitelist
+      service: service1
+    zot1:
+      rule: "Host(`zot.okbtsp.corp`)"
+      entryPoints:
+        - "https"
+      middlewares:
+        - ratelimit
+        - localipwhitelist
+        - securityheaders
+      service: service2
+      tls:
+        certresolver: myresolver
+
+  serversTransports:
+    rancher-insecure:
+      insecureSkipVerify: true
+
+  services:
+    service1:
+      loadBalancer:
+        servers:
+          - url: https://rancher:443
+        serversTransport: rancher-insecure
+
+    service2:
+      loadBalancer:
+        servers:
+          - url: http://zot:5000
+
+  middlewares:
+    redirectscheme:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+    securityheaders:
+      headers:
+        customFrameOptionsValue: "DENY"
+        customResponseHeaders:
+          Server: ""
+          X-Powered-By: ""
+          X-Forwarded-Proto: "https"
+        sslProxyHeaders:
+          X-Forwarded-Proto: "https"
+        hostsProxyHeaders:
+          - "X-Forwarded-Host"
+        contentTypeNosniff: true
+        browserXssFilter: false
+        referrerPolicy: "strict-origin-when-cross-origin"
+        forceSTSHeader: true
+        stsIncludeSubdomains: true
+        stsSeconds: 63072000
+        stsPreload: true
+    localipwhitelist:
+      ipAllowList:
+        sourceRange:
+          - 127.0.0.1/32
+          - 10.0.0.0/8
+          - 172.16.0.0/12
+
+    ratelimit:
+      rateLimit:
+        average: 50
+        period: 1s
+        burst: 100
+
+tls:
+  options:
+    default:
+      minVersion: TLS 1.3
+      cipherSuites:
+        - TLS_AES_128_GCM_SHA256
+        - TLS_AES_256_GCM_SHA384
+        - TLS_CHACHA20_POLY1305_SHA256
+        - TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256
+        - TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384
+        - TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
+        - TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305
+      curvePreferences:
+        - CurveP521
+        - CurveP384
