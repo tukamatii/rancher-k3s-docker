@@ -18,6 +18,13 @@ defaults
     timeout client-fin 50000ms
     timeout server-fin 50000ms
 
+frontend stats
+    bind *:8404
+    stats enable
+    mode http
+    stats uri /stats
+    stats refresh 10s
+
 # --- Kubernetes API (6443) с маршрутизацией по SNI ---
 frontend k8s_api
     bind *:6443

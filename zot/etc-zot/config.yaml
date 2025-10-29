@@ -9,14 +9,14 @@ http:
   port: "5000"
 
 log:
-  level: "info" # можно "debug" для отладки, потом верните "info"
+  level: "info"
 
 extensions:
   sync:
     enable: true
     credentialsFile: "/etc/zot/credentials.yaml"
     registries:
-      # Docker Hub — основной источник для nginx, pause и т.д.
+      # Docker Hub
       - urls:
           - "https://registry-1.docker.io"
         onDemand: true
@@ -40,9 +40,17 @@ extensions:
           - prefix: "**"
         tlsVerify: true
 
-      # Kubernetes (старый путь)
+      # Старый Kubernetes registry (k8s.gcr.io)
       - urls:
           - "https://k8s.gcr.io"
+        onDemand: true
+        content:
+          - prefix: "**"
+        tlsVerify: true
+
+      # Новый Kubernetes registry (registry.k8s.io)
+      - urls:
+          - "https://registry.k8s.io"
         onDemand: true
         content:
           - prefix: "**"
@@ -112,7 +120,6 @@ extensions:
           - prefix: "**"
         tlsVerify: true
 
-  # Опционально: поиск и метрики
   search:
     enable: true
 
