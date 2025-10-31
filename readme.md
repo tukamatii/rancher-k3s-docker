@@ -30,3 +30,21 @@ version = 2
     [plugins."io.containerd.grpc.v1.cri".registry.mirrors."registry.gitlab.com"]
       endpoint = ["https://zot.okbtsp.corp"]
 ```
+
+```yaml
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  local.server: |
+    rancher.okbtsp.local:53 {
+        hosts {
+            10.10.61.49 rancher.okbtsp.local
+            fallthrough
+        }
+    }
+---
+```

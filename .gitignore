@@ -13,7 +13,4 @@ rancher-data/*
 traefik/etc-traefik/acme.json
 traefik/etc-traefik/roots.pem
 
-/confluence/var-confluence
 /traefik/etc-traefik/certs/
-
-/zot/var-lib-zot/*

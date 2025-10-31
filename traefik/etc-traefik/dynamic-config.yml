@@ -21,27 +21,6 @@ http:
       tls:
         certresolver: myresolver
 
-    zot0:
-      rule: "Host(`zot.okbtsp.corp`)"
-      entryPoints:
-        - "http"
-      middlewares:
-        - redirectscheme
-        - ratelimit
-        - localipwhitelist
-      service: service1
-    zot1:
-      rule: "Host(`zot.okbtsp.corp`)"
-      entryPoints:
-        - "https"
-      middlewares:
-        - ratelimit
-        - localipwhitelist
-        - securityheaders
-      service: service2
-      tls:
-        certresolver: myresolver
-
   serversTransports:
     rancher-insecure:
       insecureSkipVerify: true
@@ -52,11 +31,6 @@ http:
         servers:
           - url: https://rancher:443
         serversTransport: rancher-insecure
-
-    service2:
-      loadBalancer:
-        servers:
-          - url: http://zot:5000
 
   middlewares:
     redirectscheme:
